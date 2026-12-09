@@ -39,6 +39,7 @@ export type Product = {
   shelfLifeDays: number;
   stock: number;
   imageUrl: string | null;
+  images: string[] | null;
   description: string;
   createdAt: string;
   updatedAt: string;
@@ -47,6 +48,13 @@ export type Product = {
 export const money = (value: number) =>
   "Rp" + new Intl.NumberFormat("id-ID").format(value);
 export const photo = (p: Product) => p.imageUrl || "/img/products-0.webp";
+// Main photo first, then any extra gallery shots, with duplicates dropped.
+export const gallery = (p: Product) => {
+  const list = [p.imageUrl, ...(p.images || [])].filter(
+    (src): src is string => Boolean(src),
+  );
+  return Array.from(new Set(list.length ? list : ["/img/products-0.webp"]));
+};
 
 type CatalogState = {
   categories: Category[];

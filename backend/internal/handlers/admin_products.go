@@ -23,16 +23,33 @@ func (h *Handlers) AdminListProducts(w http.ResponseWriter, r *http.Request) {
 }
 
 type productRequest struct {
-	Slug          string `json:"slug"`
-	Name          string `json:"name"`
-	CategoryID    uint   `json:"categoryId"`
-	ShopID        uint   `json:"shopId"`
-	Price         int    `json:"price"`
-	Size          string `json:"size"`
-	ShelfLifeDays int    `json:"shelfLifeDays"`
-	Stock         int    `json:"stock"`
-	ImageURL      string `json:"imageUrl"`
-	Description   string `json:"description"`
+	Slug          string   `json:"slug"`
+	Name          string   `json:"name"`
+	CategoryID    uint     `json:"categoryId"`
+	ShopID        uint     `json:"shopId"`
+	Price         int      `json:"price"`
+	Size          string   `json:"size"`
+	ShelfLifeDays int      `json:"shelfLifeDays"`
+	Stock         int      `json:"stock"`
+	ImageURL      string   `json:"imageUrl"`
+	Images        []string `json:"images"`
+	Description   string   `json:"description"`
+}
+
+// cleanImages drops blank/duplicate entries so stray empty lines from the
+// admin form's textarea never become gallery slots.
+func cleanImages(images []string) []string {
+	seen := make(map[string]bool, len(images))
+	out := make([]string, 0, len(images))
+	for _, raw := range images {
+		img := strings.TrimSpace(raw)
+		if img == "" || seen[img] {
+			continue
+		}
+		seen[img] = true
+		out = append(out, img)
+	}
+	return out
 }
 
 // slugify turns a product name into a URL-safe slug, used as a fallback when
@@ -105,6 +122,7 @@ func (h *Handlers) AdminCreateProduct(w http.ResponseWriter, r *http.Request) {
 		ShelfLifeDays: req.ShelfLifeDays,
 		Stock:         req.Stock,
 		ImageURL:      imagePtr,
+		Images:        cleanImages(req.Images),
 		Description:   req.Description,
 	}
 	if err := h.DB.Create(&product).Error; err != nil {
@@ -150,6 +168,7 @@ func (h *Handlers) AdminUpdateProduct(w http.ResponseWriter, r *http.Request) {
 	product.ShelfLifeDays = req.ShelfLifeDays
 	product.Stock = req.Stock
 	product.ImageURL = imagePtr
+	product.Images = cleanImages(req.Images)
 	product.Description = req.Description
 
 	if err := h.DB.Save(&product).Error; err != nil {

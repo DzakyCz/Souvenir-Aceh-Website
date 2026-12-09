@@ -16,6 +16,7 @@ type Draft = {
   shelfLifeDays: string;
   stock: string;
   imageUrl: string;
+  images: string;
   description: string;
 };
 
@@ -29,6 +30,7 @@ const emptyDraft: Draft = {
   shelfLifeDays: "0",
   stock: "0",
   imageUrl: "",
+  images: "",
   description: "",
 };
 
@@ -43,6 +45,7 @@ function toDraft(p: Product): Draft {
     shelfLifeDays: String(p.shelfLifeDays),
     stock: String(p.stock),
     imageUrl: p.imageUrl || "",
+    images: (p.images || []).join("\n"),
     description: p.description,
   };
 }
@@ -111,6 +114,10 @@ export function ProductsAdmin() {
       shelfLifeDays: Number(draft.shelfLifeDays) || 0,
       stock: Number(draft.stock) || 0,
       imageUrl: draft.imageUrl.trim(),
+      images: draft.images
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
       description: draft.description.trim(),
     };
     try {
@@ -290,6 +297,17 @@ export function ProductsAdmin() {
                     setDraft({ ...draft, imageUrl: e.target.value })
                   }
                   placeholder="https://…"
+                />
+              </label>
+              <label className="admin-field-wide">
+                Foto tambahan (galeri, satu URL per baris)
+                <textarea
+                  rows={3}
+                  value={draft.images}
+                  onChange={(e) =>
+                    setDraft({ ...draft, images: e.target.value })
+                  }
+                  placeholder={"/img/produk-botol.webp"}
                 />
               </label>
               <label className="admin-field-wide">

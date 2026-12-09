@@ -32,6 +32,7 @@ type Product struct {
 	ShelfLifeDays int       `json:"shelfLifeDays"`
 	Stock         int       `json:"stock"`
 	ImageURL      *string   `gorm:"size:400" json:"imageUrl"`
+	Images        []string  `gorm:"type:text;serializer:json" json:"images"`
 	Description   string    `gorm:"type:text" json:"description"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`

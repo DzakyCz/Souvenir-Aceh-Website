@@ -16,7 +16,7 @@ import {
   Clock3,
   Package,
 } from "lucide-react";
-import { money, photo, useCatalog, type Product } from "./catalog";
+import { money, photo, gallery, useCatalog, type Product } from "./catalog";
 import { useMarket } from "./store";
 import { Choice } from "./choice";
 import { Showcase } from "./showcase";
@@ -355,6 +355,37 @@ export function Catalog() {
     </main>
   );
 }
+function ProductGallery({ p }: { p: Product }) {
+  const photos = gallery(p);
+  const [active, setActive] = useState(0);
+  useEffect(() => setActive(0), [p.slug]);
+  return (
+    <div className="detail-gallery">
+      <img
+        className="detail-photo"
+        src={photos[active] ?? photos[0]}
+        alt={p.name}
+      />
+      {photos.length > 1 && (
+        <div className="gallery-thumbs" role="tablist" aria-label="Galeri foto produk">
+          {photos.map((src, i) => (
+            <button
+              key={src + i}
+              type="button"
+              role="tab"
+              aria-selected={active === i}
+              aria-label={"Foto " + (i + 1) + " dari " + photos.length}
+              className={"gallery-thumb" + (active === i ? " active" : "")}
+              onClick={() => setActive(i)}
+            >
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 export function ProductDetail({
   product: p,
   related,
@@ -370,7 +401,7 @@ export function ProductDetail({
         items={[{ name: "Katalog", href: "/produk/" }, { name: p.name }]}
       />
       <div className="detail">
-        <img className="detail-photo" src={photo(p)} alt={p.name} />
+        <ProductGallery p={p} />
         <div>
           <div className="eyebrow">{p.category.name.toUpperCase()}</div>
           <h1>{p.name}</h1>
