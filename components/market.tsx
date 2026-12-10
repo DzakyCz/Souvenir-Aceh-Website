@@ -150,7 +150,7 @@ export function Home() {
         </div>
         <div className="product-grid" aria-live="polite" data-reveal>
           {(chosen === -1
-            ? products.slice(0, 4)
+            ? products
             : products.filter((p) => p.categoryId === chosen)
           ).map((p) => (
             <ProductCard key={p.slug} p={p} />
